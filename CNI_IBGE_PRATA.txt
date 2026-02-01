@@ -1,0 +1,19 @@
+from pyspark.sql.functions import col
+
+# Lendo dados da camada bronze
+df_bronze = spark.table("bronze_ibge_6579")
+
+# Exemplo de limpeza: removendo linhas com valores nulos em colunas principais
+df_silver = df_bronze.dropna()
+
+# Exemplo de conversão de tipos
+# Aqui, tentamos converter colunas numéricas para inteiro
+for coluna in ["V", "D1C", "D2C", "D3C"]:
+    if coluna in df_silver.columns:
+        df_silver = df_silver.withColumn(coluna, col(coluna).cast("int"))
+
+# Salvando como tabela Delta na camada prata
+df_silver.write.format("delta").mode("overwrite").saveAsTable("silver_ibge_6579")
+
+# Exibindo as primeiras linhas da tabela prata
+display(spark.table("silver_ibge_6579").limit(5))

@@ -1,0 +1,13 @@
+from pyspark.sql.functions import sum
+
+# Lendo dados da camada prata
+df_silver = spark.table("silver_ibge_6579")
+
+# Exemplo de agregação: somando dos valores por nome do Estado (D1N)
+df_gold = df_silver.groupBy("D1N").agg(sum("V").alias("soma_valor"))
+
+# Salvando como tabela Delta na camada gold, permitindo sobrescrever o schema
+df_gold.write.format("delta").option("overwriteSchema", "true").mode("overwrite").saveAsTable("gold_ibge_6579")
+
+# Exibe as primeiras linhas da tabela gold
+display(spark.table("gold_ibge_6579").limit(5))

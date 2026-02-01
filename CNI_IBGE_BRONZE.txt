@@ -1,0 +1,18 @@
+import requests
+
+# Buscando dados da API
+resposta = requests.get("https://apisidra.ibge.gov.br/values/t/6579/n3/all/p/all/v/all")
+data = resposta.json()  # Lista de dicionários
+
+# Removendo o primeiro elemento (metadados)
+registros = data[1:]
+df = spark.createDataFrame(registros)
+
+# Salvando na camada bronze como tabela Delta
+
+
+
+df.write.format("delta").mode("overwrite").saveAsTable("bronze_ibge_6579")
+
+# Exibir as primeiras linhas da tabela bronze
+display(spark.table("bronze_ibge_6579").limit(5))
